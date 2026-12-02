@@ -48,3 +48,7 @@ Un des tests d'exemple échoue volontairement, pour vérifier que les échecs re
 
 - L'envoi des résultats vers ALM, assuré en 2020 par un plugin Jenkins, n'est pas repris ; il passerait aujourd'hui par l'API REST d'ALM (voir [doc/atlas.md](doc/atlas.md#publication-vers-alm)).
 - L'arborescence reste propre à chaque outil ; l'objectif initial d'un archétype commun à tous les projets de test n'a pas été atteint.
+
+## Licence
+
+Distribué sous licence MIT : voir [LICENSE](LICENSE).
