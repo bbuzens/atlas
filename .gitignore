@@ -1,15 +1,20 @@
-/com/
-/docker/*/results/
-/docker/*/log/
-/.idea/
-/docker/robotframework/test.robot
-/docker/robotframework/junit_report.xml
-/docker/robotframework/log.html
-/docker/robotframework/output.xml
-/docker/robotframework/report.html
-/docker/postman/junit_report.xml
-/docker/mkdocs/docs/*
-/docker/soapui/global-groovy.log
-/docker/soapui/soapui.log
-/docker/soapui/soapui-errors.log
-/docker/soapui/TEST-TestSuite_1.xml
+# Résultats et journaux produits par les conteneurs
+docker/*/results/
+docker/*/log/
+*junit_report.xml
+docker/robotframework/results/
+docker/soapui/*.log
+docker/soapui/TEST-*.xml
+docker/mkdocs/docs/
+docker/mkdocs/site/
+
+# Secrets locaux : ne jamais versionner
+.env
+*.pem
+*.key
+id_*
+vault_pass*
+
+# IDE
+.idea/
+.vscode/

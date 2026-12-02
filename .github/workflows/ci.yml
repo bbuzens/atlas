@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hadolint:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dockerfile:
+          - docker/ansible/Dockerfile
+          - docker/docker_jenkins/Dockerfile
+          - docker/docker_jmeter/Dockerfile
+          - docker/mkdocs/Dockerfile
+          - docker/postman/Dockerfile
+          - docker/pytest/Dockerfile
+          - docker/robotframework/Dockerfile
+          - docker/soapui/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: ${{ matrix.dockerfile }}
+          failure-threshold: error
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Valider les fichiers Compose
+        run: |
+          for f in docker/*/docker-compose.yml; do
+            echo "== $f"
+            docker compose -f "$f" config --quiet
+          done
+
+  pytest-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image pytest et lancer les tests d'exemple
+        working-directory: docker/pytest
+        run: |
+          mkdir -p results && chmod 777 results
+          docker compose up --build --exit-code-from pytest || true
+          test -s results/junit_report.xml

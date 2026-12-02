@@ -10,67 +10,20 @@
 
 ![Architecture ATLAS](archi.png)
 
-## Présentation du job générique de lancement d'une campagne de test sous Jenkins
+## Job générique de lancement d'une campagne
 
-La technologie utilisée, la configuration du lancement, les éléments du projet de test automatisés sont masqués.
-Ces données sont portées par le fichier de description "docker_compose.yml" et l'arborescence du projet qui est imposée.
+Le job masque la technologie de test, la configuration du lancement et le contenu du projet automatisé. Ces éléments sont portés par le fichier `docker-compose.yml` et par une arborescence imposée.
 
-Il s'agit donc de télécharger, dans cet ordre :
-* les éléments de la plateforme d'exécution, ici Docker
-* les outils de tests utilisés dans la version souhaitée
-* le projet d'automatisation avec les scripts et données de test
+Le job récupère, dans cet ordre :
 
-Les tests sont lancés à travers une seule commande "docker-compose up".
+* la plateforme d'exécution, ici Docker ;
+* l'outil de test, dans la version souhaitée ;
+* le projet d'automatisation, avec ses scripts et ses données de test.
 
-En fin d'exécution, la plateforme est détruite avec la commande générique "docker-compose down".
-Les éléments souhaités sont conservés dans le contexte d'exécution de l'orchestrateur (Jenkins).
-Le rapport est ensuite transmis au référentiel de test.
+La campagne se lance par une seule commande, `docker compose up`. En fin d'exécution, `docker compose down` détruit la plateforme ; seuls les rapports sont conservés par l'orchestrateur, qui les transmet ensuite au référentiel de test.
 
-> Il s'agit d'un état intermédiaire.
-> L'idée est de lancer les tests de façon générique à travers "docker-compose up".
-> L'arborescence est donc à retravailler pour supprimer la navigation dans des répertoires spécifiques.
-> Il faudra que le lancement se fasse depuis une arborescence générique, dans l'esprit des archétypes Maven (sans en reprendre la technologie). 
+Le job est décrit dans [jenkins/Jenkinsfile](../jenkins/Jenkinsfile). Les paramètres du référentiel de test y sont variabilisés, ce qui permet aussi de déclencher une campagne par l'API Jenkins.
 
-> Les données du référentiel de test doivent être variabilisées afin de rendre le job générique.
-> On pourra ensuite les passer en argument à l'exécution de celui-ci. 
-> Et, par exemple, ils pourront être utilisés en arguments d'un appel à l'API Jenkins.
+## Publication vers ALM
 
-> L'upload des résultats vers ALM ne fonctionne que sur des rapports Junit archivés dans le répertoire de build.
-> D'où la présence de la fonction "archiveArtifacts" avant "uploadResultToALM".
-> 
-> Note : De mémoire, ce fonctionnement est hérité du plugin QC, aujourd'hui déprécié.
-
-> Plugin pour interface ALM-Jenkins : [Micro Focus Application Automation Tools](https://plugins.jenkins.io/hp-application-automation-tools-plugin/) 
-
-```Jenkinsfile
-pipeline {
-    agent {
-        node {
-            label 'docker'
-        }
-    }
-    stages {
-        stage("Test") {
-            steps {
-                sh 'wget https://github.com/bbuzens/atlas/archive/master.zip'
-                sh 'unzip -o master.zip'
-                sh 'rm -f master.zip*'
-                sh 'cd atlas-master/docker/pytest; docker-compose up --build'
-            }
-
-            post {
-                // If Maven was able to run the tests, even if some of the test
-                // failed, record the test results and archive the jar file.
-                success {
-                    echo "SUCCESS"
-                    sh 'cd atlas-master/docker/pytest; docker-compose down'
-                    sh 'find . -name results.xml'
-                    archiveArtifacts artifacts: '**/results.xml', followSymlinks: false
-                    uploadResultToALM almTimeout:'30', almDomain: 'DOMAIN', almProject: 'PROJECT', almServerName: 'ALM_URL', almTestFolder: 'tmp_test', almTestSetFolder: 'tmp_testset', clientType: 'MyClient', credentialsId: 'CREDS', jenkinsServerUrl: 'http://jenkins.loc:8080', testingFramework: 'JUnit', testingResultFile: '**/results.xml', testingTool: 'PyTest'
-                }
-            }
-        }
-    }
-}
-```
-
+L'envoi des résultats vers ALM passe par le plugin [Application Automation Tools](https://plugins.jenkins.io/hp-application-automation-tools-plugin/). Il ne lit que des rapports JUnit présents dans l'espace de travail du build, d'où l'archivage préalable des résultats. Cette étape est désactivée par défaut (paramètre `PUBLISH_ALM`).

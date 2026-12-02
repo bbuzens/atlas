@@ -1,5 +1,7 @@
 # Création de VMs CentOS dans VirtualBox
 
+> Notes de 2020, conservées pour mémoire : CentOS 7 n'est plus maintenu depuis juin 2024. Les fichiers Compose à jour se trouvent dans `docker/`.
+
 ## Création de la VM
 
 * Obtenir une iso CentOS : http://isoredirect.centos.org/centos/7/isos/x86_64/
@@ -167,7 +169,7 @@ Merci à son auteur.
 Puis, construire l'image
 
 ```shell script
-docker build -t buzensb/jmeter:1.0 .
+docker build -t atlas/jmeter:1.0 .
 ```
 
 Créer un fichier _docker-compose.yml_
@@ -184,7 +186,7 @@ services:
                 - JMETER_VERSION=apache-jmeter-5.3
                 - JMETER_URL=https://downloads.apache.org//jmeter/binaries/
                 - TEST_FILE=scripts/tst.jmx
-        image: buzensb/jmeter:1.0
+        image: atlas/jmeter:1.0
         volumes:
             - "./scripts:/var/opt/apache-jmeter/scripts"
             - "./log:/var/opt/apache-jmeter/log"
