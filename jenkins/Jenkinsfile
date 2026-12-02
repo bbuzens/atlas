@@ -1,46 +1,59 @@
+// Job générique : récupère un outil de test conteneurisé et un projet de tests,
+// lance la campagne avec `docker compose up`, puis publie le rapport JUnit.
+// Les identifiants sont des credentials Jenkins référencés par leur ID : aucun secret dans le dépôt.
 pipeline {
-    agent {
-        node {
-            label 'docker'
-        }
+    agent { label 'docker' }
+
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        timeout(time: 1, unit: 'HOURS')
     }
+
     parameters {
-        string(name: 'git_tool_url', defaultValue: 'https://gitlab.example.com/tools/docker_robotframework.git', description: 'URL to Test tool repository')
-        string(name: 'git_tests_url', defaultValue: 'https://gitlab.example.com/tests/smoke_tests.git', description: 'URL to tests repository?')
-        string(name: 'almDomain', defaultValue: 'FORMATION', description:'Domaine ALM du projet de test')
-        string(name: 'almProject', defaultValue: 'FORMATION', description:'Projet ALM de test vers lequel les résultats seront exportés')
-        string(name: 'almTestFolder', defaultValue: 'TmpTest', description:'Dossier du Test Plan vers lequel les tests seront exportés')
-        string(name: 'almTestSetFolder', defaultValue: 'TmpTestSet', description:'Dossier du Test Lab vers lequel les résultats seront exportés')
+        string(name: 'GIT_TOOL_URL',  defaultValue: 'https://gitlab.example.com/tools/docker_robotframework.git', description: "Dépôt de l'outil de test conteneurisé")
+        string(name: 'GIT_TESTS_URL', defaultValue: 'https://gitlab.example.com/tests/smoke_tests.git', description: 'Dépôt des scripts et données de test')
+        booleanParam(name: 'PUBLISH_ALM', defaultValue: false, description: 'Publier les résultats dans ALM')
+        string(name: 'ALM_DOMAIN',         defaultValue: 'FORMATION', description: 'Domaine ALM')
+        string(name: 'ALM_PROJECT',        defaultValue: 'FORMATION', description: 'Projet ALM')
+        string(name: 'ALM_TEST_FOLDER',    defaultValue: 'TmpTest',    description: 'Dossier du Test Plan')
+        string(name: 'ALM_TESTSET_FOLDER', defaultValue: 'TmpTestSet', description: 'Dossier du Test Lab')
     }
+
     stages {
-        stage('CleanWorkspace') {
+        stage('Préparation') {
             steps {
                 cleanWs()
-            }
-        }
-        stage('GetToolAndTests'){
-            steps {
-                git credentialsId: 'GIT_CREDENTIALS', url: "${params.git_tool_url}"
-                stash name: "workspace", includes: "**"
+                git credentialsId: 'GIT_CREDENTIALS', url: params.GIT_TOOL_URL
+                stash name: 'tool', includes: '**'
                 cleanWs()
-                git credentialsId: 'GIT_CREDENTIALS', url: "${params.git_tests_url}"
-                unstash name: "workspace"
+                git credentialsId: 'GIT_CREDENTIALS', url: params.GIT_TESTS_URL
+                unstash name: 'tool'
             }
         }
-        stage("Test") {
+        stage('Tests') {
             steps {
-                sh 'docker-compose up --build'
+                sh 'docker compose up --build --abort-on-container-exit'
             }
         }
     }
+
     post {
         always {
-            sh 'docker-compose down'
-            archiveArtifacts artifacts: '**', followSymlinks: false
+            sh 'docker compose down --volumes --remove-orphans'
+            junit allowEmptyResults: true, testResults: '**/*junit_report.xml'
+            archiveArtifacts artifacts: 'results/**', allowEmptyArchive: true
         }
         success {
-            junit healthScaleFactor: 0.0, skipPublishingChecks: true, testResults: '**/junit_report.xml'
-            uploadResultToALM almTimeout:'30', almDomain: "${params.almDomain}", almProject: "${params.almProject}", almServerName: 'ALM_SERVER', almTestFolder: "${params.almTestFolder}", almTestSetFolder: "${params.almTestSetFolder}", clientType: 'MyClient', credentialsId: 'GIT_CREDENTIALS', jenkinsServerUrl: '${JENKINS_URL}', testingFramework: 'JUnit', testingResultFile: '**/junit_report.xml', testingTool: 'PyTest'
+            script {
+                if (params.PUBLISH_ALM) {
+                    // Plugin « OpenText Application Automation Tools » (ex-Micro Focus)
+                    uploadResultToALM almServerName: 'ALM_SERVER', credentialsId: 'ALM_CREDENTIALS',
+                        almDomain: params.ALM_DOMAIN, almProject: params.ALM_PROJECT,
+                        almTestFolder: params.ALM_TEST_FOLDER, almTestSetFolder: params.ALM_TESTSET_FOLDER,
+                        almTimeout: '30', clientType: '', jenkinsServerUrl: env.JENKINS_URL,
+                        testingFramework: 'JUnit', testingTool: 'Docker', testingResultFile: '**/*junit_report.xml'
+                }
+            }
         }
     }
 }
