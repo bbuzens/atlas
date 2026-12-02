@@ -1,14 +1,9 @@
-version: "3.8"
 services:
   mkdocs:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: buzensb/mkdocs:0.3
+    build: .
+    image: atlas/mkdocs:1.0
     volumes:
-    - ".:/var/opt/mkdocs/"
+      - ".:/var/opt/mkdocs"
     ports:
-      - target: 8000
-        published: 8888
-        protocol: tcp
-    command: mkdocs serve
+      - "127.0.0.1:8888:8000"
+    command: ["mkdocs", "serve"]

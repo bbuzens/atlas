@@ -1,12 +1,9 @@
 ---
-#- hosts: 127.0.0.1
-#  connection: local
-- hosts: tst_network
+- name: Vérifier l'accès HTTP sortant depuis la VM de test
+  hosts: tst_network
+  gather_facts: false
   tasks:
-    - name: HTTP get Google
-      get_url:
-        url: "https://www.google.com"
-        dest: "/tmp"
-
-
-
+    - name: Requête HTTP vers un site public
+      ansible.builtin.uri:
+        url: "https://www.example.com"
+        status_code: 200

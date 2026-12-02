@@ -1,10 +1,7 @@
-version: "3.8"
 services:
   soapui:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: bbuzens/soapui:0.5
+    build: .
+    image: atlas/soapui:1.0
     volumes:
-    - ".:/var/opt/soapui/"
-    command: testrunner.sh -j REST-Project-1-soapui-project.xml
+      - ".:/var/opt/soapui"
+    command: ["testrunner.sh", "-j", "-f", "results", "REST-Project-1-soapui-project.xml"]

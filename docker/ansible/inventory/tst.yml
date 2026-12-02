@@ -1,7 +1,8 @@
+# Inventaire de labo : remplacer l'adresse par celle de la VM de test.
 tst_network:
   hosts:
-    192.168.100.102
+    vm-test:
+      ansible_host: 192.168.100.102
   vars:
-    ansible_user: root
-    ansible_ssh_pass: "{{ vault_ssh_pass }}"
-    #ansible_remote_tmp: "/tmp"
+    ansible_user: ansible
+    # Authentification par clé SSH ; aucun mot de passe dans le dépôt.

@@ -1,10 +1,6 @@
-version: "3.8"
 services:
   postman:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: buzensb/newman:0.3
+    build: .
+    image: atlas/newman:1.0
     volumes:
-    - ".:/var/opt/newman/"
-    entrypoint: /opt/launch_postman_collections.sh
+      - ".:/var/opt/newman"

@@ -1,13 +1,8 @@
-version: "3.8"
 services:
   pytest:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: bbuzens/pytest:0.1
+    build: .
+    image: atlas/pytest:1.0
     volumes:
-    - "./scripts:/var/opt/pytest/scripts"
-    - "./log:/var/opt/pytest/log"
-    - "./results:/var/opt/pytest/results"
-    - "./data:/var/opt/pytest/data"
-    command: pytest scripts --junit-xml=results/results.xml
+      - "./scripts:/var/opt/pytest/scripts:ro"
+      - "./results:/var/opt/pytest/results"
+    command: ["pytest", "scripts", "--junit-xml=results/junit_report.xml"]

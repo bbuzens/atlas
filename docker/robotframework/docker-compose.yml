@@ -1,10 +1,8 @@
-version: "3.8"
 services:
   robotframework:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: bbuzens/robotframework:0.1
+    build: .
+    image: atlas/robotframework:1.0
     volumes:
-    - ".:/var/opt/robotframework/"
-    command: robot -x junit_report.xml .
+      - "./tests:/var/opt/robotframework/tests:ro"
+      - "./results:/var/opt/robotframework/results"
+    command: ["robot", "--outputdir", "results", "--xunit", "junit_report.xml", "tests"]

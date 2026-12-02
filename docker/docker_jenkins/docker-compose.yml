@@ -1,9 +1,9 @@
-version: "3.8"
+# Jenkins avec un démon Docker dédié (Docker-in-Docker), selon la documentation Jenkins.
 services:
-  restart: always
   jenkins-docker:
     image: docker:dind
-    privileged: true
+    restart: unless-stopped
+    privileged: true  # requis par Docker-in-Docker : à réserver à un poste de labo
     networks:
       jenkins:
         aliases:
@@ -13,13 +13,10 @@ services:
     volumes:
       - "jenkins-docker-certs:/certs/client"
       - "jenkins-data:/var/jenkins_home"
-    ports:
-      - "2376:2376"
-  jenkins-blueocean:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: bbuzens/jenkins-blueocean:1.1
+  jenkins:
+    build: .
+    image: atlas/jenkins:1.0
+    restart: unless-stopped
     depends_on:
       - jenkins-docker
     networks:
@@ -29,8 +26,8 @@ services:
       - DOCKER_CERT_PATH=/certs/client
       - DOCKER_TLS_VERIFY=1
     ports:
-      - 8080:8080
-      - 50000:50000
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:50000:50000"
     volumes:
       - "jenkins-data:/var/jenkins_home"
       - "jenkins-docker-certs:/certs/client:ro"

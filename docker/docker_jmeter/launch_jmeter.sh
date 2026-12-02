@@ -1,16 +1,14 @@
 #!/bin/sh
+# Dimensionne la JVM selon la mémoire libre avant de lancer JMeter.
+# Adapté d'un script publié par BlazeMeter.
+set -eu
 
-set -e
-freeMem=`awk '/MemFree/ { print int($2/1024) }' /proc/meminfo`
-s=$(($freeMem/10*8))
-x=$(($freeMem/10*8))
-n=$(($freeMem/10*2))
-export JVM_ARGS="-Xmn${n}m -Xms${s}m -Xmx${x}m"
+free_mem=$(awk '/MemFree/ { print int($2/1024) }' /proc/meminfo)
+heap=$((free_mem / 10 * 8))
+young=$((free_mem / 10 * 2))
+export JVM_ARGS="-Xmn${young}m -Xms${heap}m -Xmx${heap}m"
 
-echo "START Running Jmeter on `date`"
-echo "JVM_ARGS=${JVM_ARGS}"
-echo "jmeter args=$@"
-
-# Keep entrypoint simple: we must pass the standard JMeter arguments
-jmeter $@
-echo "END Running Jmeter on `date`"
+echo "Début JMeter : $(date) ; JVM_ARGS=${JVM_ARGS}"
+rm -rf results/rapport
+jmeter "$@"
+echo "Fin JMeter : $(date)"

@@ -1,17 +1,9 @@
-#Docker MkDocs
+# Conteneur MkDocs
 
-Un conteneur MkDocs parce que publier de la doc c'est bien.
+Sert une documentation Markdown en local.
 
-# Utilisation
+1. Copier la documentation dans un répertoire `docs/` à côté de ce fichier.
+2. Lancer `docker compose up`.
+3. Ouvrir http://127.0.0.1:8888.
 
-* Tu pulles le projet
-* Tu pulles ta doc dans un répertoire "docs" sous la racine
-* Tu lances la commande ``mkdocs serve``
-
-Voilà... c'est à peu près tout. 
-
-Si tu veux changer la conf, ça se passe dans *mkdocs.yml*.
-
->Pour plus d'info, ça se passe sur le site [MkDocs](https://www.mkdocs.org/)
-
-PS : Comme d'hab, un grand merci aux devs qui mettent ce type de produit librement à dispo de la communauté.
+La configuration se trouve dans `mkdocs.yml`. Documentation de l'outil : [mkdocs.org](https://www.mkdocs.org/).

@@ -1,5 +1,4 @@
-FROM postman/newman
-COPY launch_postman_collections.sh /opt/
-RUN chmod +x /opt/launch_postman_collections.sh
+FROM postman/newman:6.1.3-alpine
+COPY --chmod=755 launch_postman_collections.sh /opt/
 WORKDIR /var/opt/newman
-ENTRYPOINT newman --version
+ENTRYPOINT ["/opt/launch_postman_collections.sh"]
