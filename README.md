@@ -39,12 +39,12 @@ Un des tests d'exemple échoue volontairement, pour vérifier que les échecs re
 
 ## Sécurité
 
-- Aucun secret dans le dépôt : le job référence des credentials Jenkins par leur identifiant (`GIT_CREDENTIALS`, `ALM_CREDENTIALS`), Ansible s'authentifie par clé SSH montée en lecture seule, et le `.gitignore` écarte clés et fichiers `.env`.
+- Aucun secret dans le dépôt : le job référence ses credentials Jenkins par leur identifiant (`GIT_CREDENTIALS`), Ansible s'authentifie par clé SSH montée en lecture seule, et le `.gitignore` écarte clés et fichiers `.env`.
 - Les images reposent sur des versions figées et s'exécutent sous un utilisateur non privilégié, sauf Jenkins et Docker-in-Docker, qui demandent des droits étendus et sont réservés à un poste de labo.
 - Les ports exposés (Jenkins, MkDocs) n'écoutent que sur `127.0.0.1`.
 - L'intégration continue vérifie les Dockerfiles avec Hadolint et la syntaxe des fichiers Compose.
 
 ## Limites connues
 
-- La publication vers ALM dépend d'un plugin propriétaire ; elle est désactivée par défaut.
+- L'envoi des résultats vers ALM, assuré en 2020 par un plugin Jenkins, n'est pas repris ; il passerait aujourd'hui par l'API REST d'ALM (voir [doc/atlas.md](doc/atlas.md#publication-vers-alm)).
 - L'arborescence reste propre à chaque outil ; l'objectif initial d'un archétype commun à tous les projets de test n'a pas été atteint.

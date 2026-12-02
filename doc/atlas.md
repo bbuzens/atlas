@@ -26,4 +26,6 @@ Le job est décrit dans [jenkins/Jenkinsfile](../jenkins/Jenkinsfile). Les param
 
 ## Publication vers ALM
 
-L'envoi des résultats vers ALM passe par le plugin [Application Automation Tools](https://plugins.jenkins.io/hp-application-automation-tools-plugin/). Il ne lit que des rapports JUnit présents dans l'espace de travail du build, d'où l'archivage préalable des résultats. Cette étape est désactivée par défaut (paramètre `PUBLISH_ALM`).
+En 2020, les résultats étaient envoyés vers ALM par le plugin Jenkins [Application Automation Tools](https://plugins.jenkins.io/hp-application-automation-tools-plugin/). Ce plugin ne lisait que des rapports JUnit archivés dans le répertoire du build, d'où l'archivage préalable des résultats ; ce fonctionnement était hérité du plugin Quality Center, déjà déprécié à l'époque.
+
+Le connecteur a évolué depuis. Une reprise passerait par l'API REST récente d'ALM, appelée depuis une étape du job, plutôt que par le plugin. Cette étape n'est pas réimplémentée : le job s'arrête aujourd'hui à la publication du rapport JUnit dans Jenkins.
